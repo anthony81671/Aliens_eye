@@ -29,6 +29,25 @@ export BOV_VAULT="$HOME/Obsidian/CRE/BOV"
 Ask the user once where their vault (or preferred data folder) is, then use
 those paths consistently. `bov.py init` creates the database and folders.
 
+## Cloud and mobile sessions (repo-hosted database)
+
+When the session is remote (the user is on a phone or claude.ai/code) there
+is no local vault or OneDrive access. In that case the database lives in the
+repository at `cre-bov-platform/data/bov.db`:
+
+- Set `BOV_DB=cre-bov-platform/data/bov.db` (relative to the repo root) for
+  every command.
+- **Pull before you start and commit + push `data/bov.db` after any change**
+  — the container is ephemeral, so an unpushed database is lost when the
+  session ends. Commit message: what was imported or valued.
+- The user's source CSVs arrive as chat attachments (often exported from
+  OneDrive); import them from wherever the harness saved them.
+- Send generated PDFs and Markdown notes back to the user as files so they
+  can save them to OneDrive or their vault; also commit them under
+  `cre-bov-platform/data/reports/` so they persist with the database.
+- Treat the repo as single-writer: finish and push in one session before
+  starting BOV work in another, because SQLite files do not merge.
+
 ## Workflow
 
 Follow this sequence when producing a BOV; individual steps also stand alone.
