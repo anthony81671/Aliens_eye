@@ -25,6 +25,11 @@ class TestSimilarity:
     def test_different_addresses_score_low(self):
         assert address_similarity("100 Main St", "999 Elm Boulevard") < 0.65
 
+    def test_different_street_numbers_disqualify(self):
+        # Similar strings, different buildings — must never auto-match.
+        assert address_similarity("100 Main St", "150 Main St") == 0.0
+        assert address_similarity("100 Main Street", "1000 Main St") == 0.0
+
     def test_empty(self):
         assert address_similarity("", "100 Main St") == 0.0
 

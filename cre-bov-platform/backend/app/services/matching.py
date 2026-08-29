@@ -27,6 +27,8 @@ _ABBREVIATIONS = {
 MATCH_THRESHOLD = 0.85
 REVIEW_THRESHOLD = 0.65
 
+_STREET_NUMBER_RE = re.compile(r"^(\d+)\b")
+
 
 def normalize_address(address: str) -> str:
     """Lowercase, strip punctuation, and canonicalize common abbreviations."""
@@ -37,10 +39,24 @@ def normalize_address(address: str) -> str:
     return " ".join(words).strip()
 
 
+def street_number(address: str) -> str | None:
+    """The leading house number of a normalized address, if present."""
+    match = _STREET_NUMBER_RE.match(normalize_address(address))
+    return match.group(1) if match else None
+
+
 def address_similarity(a: str, b: str) -> float:
-    """Similarity of two normalized addresses in [0, 1]."""
+    """Similarity of two normalized addresses in [0, 1].
+
+    Two addresses with different street numbers are different buildings no
+    matter how similar the street names are ("100 Main St" vs "150 Main St"),
+    so a number mismatch is disqualifying.
+    """
     na, nb = normalize_address(a), normalize_address(b)
     if not na or not nb:
+        return 0.0
+    num_a, num_b = street_number(a), street_number(b)
+    if num_a and num_b and num_a != num_b:
         return 0.0
     if na == nb:
         return 1.0
